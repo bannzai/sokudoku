@@ -56,7 +56,7 @@ ios: build-ios
 screenshots-ios:
 	bash ios/scripts/appstore-screenshots.sh
 
-# 引数なしの make で web を実行する (人が手で動作確認するための入口。検査・テストは CI が行う)
+# 引数なしの make で web を実行する (人が手で動作確認するための入口。検査・テストは含めない)
 .DEFAULT_GOAL := web
 
 .PHONY: verify
