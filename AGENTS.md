@@ -16,19 +16,19 @@ main へのマージで `deploy.yml` が https://bannzai.github.io/sokudoku/ へ
 
 ## 検証方法
 
-ビルド・テスト・ブラウザでの動作確認は外部マシンに任せ、このマシン (ローカル Mac) の負荷を避ける。本リポジトリは public のため GitHub Actions の Linux runner (iOS アプリは macOS runner) を使う (private に変える場合は Devin のセッションに移す)。
+ビルド・テスト・Simulator・ブラウザをどのマシンで動かすかは、このリポジトリでは決めず、ユーザー設定 (`~/.claude/CLAUDE.md` と、verify skill `~/.claude/skills/verify/SKILL.md` の「実行場所の判定」、ios-simulator skill `~/.claude/skills/ios-simulator/SKILL.md` の Phase 1、agent-browser skill `~/.claude/skills/agent-browser/SKILL.md` の「ローカル / リモート (webtunnel) の使い分け」) に従う (`documents/adr/0007-follow-user-settings-for-where-to-build-and-verify.md`)。下は、このリポジトリに固有の入口だけを書く。
 
 | 対象 | 方法 |
 | --- | --- |
-| lint / 型検査 / テスト / ビルド | PR の `ci.yml` の結果で確認する (`make check` と同じコマンド)。ローカルでは CI の失敗を再現・修正する時だけ `make setup` → `make check` を実行する |
-| ブラウザでの動作確認 | webtunnel skill (`~/.claude/skills/webtunnel/SKILL.md`) で、GitHub Actions runner 上の Chromium と dev サーバ (`browser-session.yml`) を開く。`WEBTUNNEL_REPO=bannzai/sokudoku` と `--ref <ブランチ>` で PR のコードを開き、dev サーバの URL は http://127.0.0.1:3000/sokudoku/ 。UI の変更はスクリーンショットを Read して目視確認してから完了報告する (HTTP 200 やビルド成功で表示を判断しない)。ローカルの agent-browser は runner から再現できない時だけ使い、理由を PR に書く |
-| iOS アプリ | `make test-ios` (SokudokuCore の `swift test`) と `make build-ios` は、`ios/` を変えた PR で macOS runner が実行する `ios.yml` の結果で確認する。ローカルでは CI の失敗を再現・修正する時だけ実行する。画面の確認は ios-simulator skill (`~/.claude/skills/ios-simulator/SKILL.md`) に従い、`make ios` でプロジェクト固有のシミュレータに入れて起動し、スクリーンショットで確かめる |
-| 公開後の確認 | https://bannzai.github.io/sokudoku/ を webtunnel のセッションで開く |
+| lint / 型検査 / テスト / ビルド | `make setup` → `make check`。PR では `ci.yml` が同じコマンドを流す |
+| ブラウザでの動作確認 | 手元のブラウザで見る時は `make web` (ポート 3000 の空きを確かめて起動し、http://localhost:3000/sokudoku/ を開く。Worker の CORS 許可元が 3000 だけのため、別のポートでは URL からの取り込みが拒否される)。webtunnel skill (`~/.claude/skills/webtunnel/SKILL.md`。GitHub Actions の Linux runner 上の Chromium) を使う時: caller workflow は `browser-session.yml` で、runner 上で dev サーバも起動する。`WEBTUNNEL_REPO=bannzai/sokudoku` と `--ref <ブランチ>` で PR のコードを開き、dev サーバの URL は http://127.0.0.1:3000/sokudoku/ 。UI の変更はスクリーンショットを Read して目視確認してから完了報告する (HTTP 200 やビルド成功で表示を判断しない) |
+| iOS アプリ | `make test-ios` (SokudokuCore の `swift test`) と `make build-ios`。`ios/` を変えた PR では `ios.yml` が同じコマンドを流す。手元の Simulator で画面を確かめる時は、`make ios` でプロジェクト固有のシミュレータに入れて起動し、スクリーンショットで確かめる |
+| 公開後の確認 | https://bannzai.github.io/sokudoku/ をブラウザで開く |
 | 公開後の利用状況の分析 | `/cloudflare-web-analytics-report` (設定は `.claude/cloudflare-web-analytics.json`) で Cloudflare Web Analytics の日別の訪問数・人気ページを読む |
 
-`make` の target: `setup` (依存の導入) / `dev` (http://localhost:3000/sokudoku/) / `web` (`dev` と同じサーバーを起動し、http://localhost:3000/sokudoku/ をブラウザで開く。引数なしの `make` で実行される。人が手で動作確認するための入口で、検査・テストは含めず CI が行う) / `lint` / `typecheck` / `test` / `build-web` (`out/` へ静的書き出し) / `typecheck-worker`・`test-worker` (`worker/` の Worker) / `check` (lint・typecheck・test・build-web・typecheck-worker・test-worker) / `verify` (`check` と同じ) / `ios-project` (`ios/project.yml` から xcodegen で Xcode プロジェクトを生成) / `test-ios` / `build-ios` / `ios` (sim-boot のシミュレータへ入れて起動)
+`make` の target: `setup` (依存の導入) / `dev` (http://localhost:3000/sokudoku/) / `web` (`dev` と同じサーバーを起動し、http://localhost:3000/sokudoku/ をブラウザで開く。引数なしの `make` で実行される。人が手で動作確認するための入口で、検査・テストは含めない) / `lint` / `typecheck` / `test` / `build-web` (`out/` へ静的書き出し) / `typecheck-worker`・`test-worker` (`worker/` の Worker) / `check` (lint・typecheck・test・build-web・typecheck-worker・test-worker) / `verify` (`check` と同じ) / `ios-project` (`ios/project.yml` から xcodegen で Xcode プロジェクトを生成) / `test-ios` / `build-ios` / `ios` (sim-boot のシミュレータへ入れて起動)
 
-`worker/` の Worker は `wrangler dev` をローカルで起動せず、vitest の単体テストと、main へのマージで `deploy-worker.yml` が行う配信で確かめる。
+`worker/` の Worker は、vitest の単体テスト (`make test-worker`) と、main へのマージで `deploy-worker.yml` が行う配信で確かめる。
 
 <!-- ai-review-config begin -->
 <!--

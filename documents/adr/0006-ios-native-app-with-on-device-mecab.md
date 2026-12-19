@@ -3,6 +3,8 @@
 ## Status
 Accepted
 
+Consequences の「iOS のビルド・テストは `.github/workflows/ios.yml` の macOS runner で `make test-ios`・`make build-ios` を実行して確かめる」は [0007](0007-follow-user-settings-for-where-to-build-and-verify.md) に置き換えた (2026-12-19)
+
 ## Context
 - bannzai が、商用利用できる形で iOS のネイティブアプリとして配布する方向を決めた (2026-10-05「iOSのネイティブアプリで考えている」、2026-10-18「iOSの実装を開始よろしく。とりあえずローカルファーストでいいよ」)
 - Web 版の文節分割 (BudouX + 後処理、ADR 0003) は品詞を持たないため、付属語の独立・括弧の割れが残る。ADR 0003 が形態素解析を落とした理由は「辞書をブラウザへ配ると重い」で、ネイティブアプリでは辞書をアプリに同梱できるため、その理由が当たらない
