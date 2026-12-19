@@ -21,7 +21,7 @@ main へのマージで `deploy.yml` が https://bannzai.github.io/sokudoku/ へ
 | 対象 | 方法 |
 | --- | --- |
 | lint / 型検査 / テスト / ビルド | `make setup` → `make check`。PR では `ci.yml` が同じコマンドを流す |
-| ブラウザでの動作確認 | 手元のブラウザで見る時は `make dev` の http://localhost:3000/sokudoku/ を開く。webtunnel (GitHub Actions の Linux runner 上の Chromium) を使う時: caller workflow は `browser-session.yml` で、runner 上で dev サーバも起動する。`WEBTUNNEL_REPO=bannzai/sokudoku` と `--ref <ブランチ>` で PR のコードを開き、dev サーバの URL は http://127.0.0.1:3000/sokudoku/ 。UI の変更はスクリーンショットを Read して目視確認してから完了報告する (HTTP 200 やビルド成功で表示を判断しない) |
+| ブラウザでの動作確認 | 手元のブラウザで見る時は `make dev` を起動し、起動時に表示された URL (ポート 3000 が空いていれば http://localhost:3000/sokudoku/) を開く。webtunnel (GitHub Actions の Linux runner 上の Chromium) を使う時: caller workflow は `browser-session.yml` で、runner 上で dev サーバも起動する。`WEBTUNNEL_REPO=bannzai/sokudoku` と `--ref <ブランチ>` で PR のコードを開き、dev サーバの URL は http://127.0.0.1:3000/sokudoku/ 。UI の変更はスクリーンショットを Read して目視確認してから完了報告する (HTTP 200 やビルド成功で表示を判断しない) |
 | iOS アプリ | `make test-ios` (SokudokuCore の `swift test`) と `make build-ios`。`ios/` を変えた PR では `ios.yml` が同じコマンドを流す。手元の Simulator で画面を確かめる時は、`make ios` でプロジェクト固有のシミュレータに入れて起動し、スクリーンショットで確かめる |
 | 公開後の確認 | https://bannzai.github.io/sokudoku/ をブラウザで開く |
 | 公開後の利用状況の分析 | `/cloudflare-web-analytics-report` (設定は `.claude/cloudflare-web-analytics.json`) で Cloudflare Web Analytics の日別の訪問数・人気ページを読む |
