@@ -1,19 +1,21 @@
 name: deploy-worker
 
-# worker/ (URL から本文を取り出す Cloudflare Worker) の変更が main に入った時に wrangler deploy する
+# 末尾が .server の tag (例: 202612.21.163000.server) の push で、worker/ (URL から本文を取り出す Cloudflare Worker) を wrangler deploy する
 # (documents/adr/0004-url-import-through-cloudflare-worker.md)
+# main へのマージだけでは配信しない。巻き戻しは前の tag を指定して workflow_dispatch で出し直す:
+#   gh workflow run deploy-worker.yml --ref <前の .server の tag>
 on:
   push:
-    branches: [main]
-    paths:
-      - "worker/**"
-      - ".github/workflows/deploy-worker.yml"
+    # tag の push では paths が評価されないため、paths で絞らない
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+.server"
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# 同じ Worker を同時に差し替えないよう、実行中の配信は待ってから続ける
+# 配信の run を tag によらず 1 本ずつ流す。取り消すと、後から付けた tag の配信が先に終わった後に
+# 遅れた古い tag の配信が本番を戻すことがあるため、取り消さずに順番に流す
 concurrency:
   group: deploy-worker
   cancel-in-progress: false
@@ -22,6 +24,13 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # tag のコミットが main の履歴に含まれるかを確かめるため、履歴をすべて取る
+          fetch-depth: 0
+
+      - run: bash scripts/check-release-ref.sh server
+
       # secrets は step の if で直接参照できないため、step の env に写した値で判定する。
       # secret の登録 (ユーザー作業) が済むまでは失敗にせず、配信を飛ばしたことだけを残す。
       # 依存の install script に token を読ませないよう、secret はこの step と配信の step にだけ渡す
@@ -37,9 +46,6 @@ jobs:
             echo "configured=false" >> "$GITHUB_OUTPUT"
             echo "::notice::CLOUDFLARE_API_TOKEN と CLOUDFLARE_ACCOUNT_ID が未登録のため、Worker の配信を飛ばした"
           fi
-
-      - if: steps.secrets.outputs.configured == 'true'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - if: steps.secrets.outputs.configured == 'true'
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
