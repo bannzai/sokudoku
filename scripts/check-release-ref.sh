@@ -1,11 +1,13 @@
 #!/bin/bash
 # 本番に配布してよい ref かを、配布の前に確かめるスクリプト。
 # GitHub Actions の配布の workflow (deploy.yml・deploy-worker.yml) が、配布より前の step で呼ぶ。
-# 次のどちらかに当たれば exit 1 で終わり、配布の step に進ませない。
+# 次のどれかに当たれば exit 1 で終わり、配布の step に進ませない。
 #   - 実行の ref が、引数の末尾を持つ公開用の tag (例: 202612.21.163000.web) でない
 #     (workflow_dispatch でブランチや別の形の tag を指定した実行は、本番に配布しない)
+#   - origin/main を取り直せない (含まれるかを確かめられないコミットを本番に出さない)
 #   - tag のコミットが origin/main に含まれない
 #     (main に入っていないコミットを本番に出さない)
+# 引数が web・server でない時と、下の環境変数のどれかが空の時は exit 2 で終わる。
 # origin/main を取り直すだけで、ほかは何も書き換えないので何度実行してもよい。
 #
 # 使い方 (workflow の中。checkout は fetch-depth: 0 にしておく):
