@@ -14,8 +14,7 @@ on:
 permissions:
   contents: read
 
-# 配信の run を tag によらず 1 本ずつ流す。取り消すと、後から付けた tag の配信が先に終わった後に
-# 遅れた古い tag の配信が本番を戻すことがあるため、取り消さずに順番に流す
+# 同じ Worker を同時に差し替えないよう、実行中の配信は待ってから続ける
 concurrency:
   group: deploy-worker
   cancel-in-progress: false

@@ -23,9 +23,12 @@ if [[ "$suffix" != "web" && "$suffix" != "server" ]]; then
   exit 2
 fi
 
-: "${GITHUB_REF_TYPE:?GITHUB_REF_TYPE が要る}"
-: "${GITHUB_REF_NAME:?GITHUB_REF_NAME が要る}"
-: "${GITHUB_SHA:?GITHUB_SHA が要る}"
+for name in GITHUB_REF_TYPE GITHUB_REF_NAME GITHUB_SHA; do
+  if [[ -z "${!name:-}" ]]; then
+    echo "::error::環境変数 ${name} が要る" >&2
+    exit 2
+  fi
+done
 
 if [[ "$GITHUB_REF_TYPE" != "tag" || ! "$GITHUB_REF_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.${suffix}$ ]]; then
   echo "::error::本番に配布するのは末尾が .${suffix} の tag (例: 202612.21.163000.${suffix}) だけ。今の ref は ${GITHUB_REF_TYPE} の ${GITHUB_REF_NAME}"
@@ -33,7 +36,10 @@ if [[ "$GITHUB_REF_TYPE" != "tag" || ! "$GITHUB_REF_NAME" =~ ^[0-9]+\.[0-9]+\.[0
 fi
 
 # tag の push で checkout した時、origin/main が手元に無い・古い場合があるため取り直す
-git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+if ! git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main; then
+  echo "::error::origin/main を取り直せなかったため、tag のコミットが main に含まれるかを確かめられない。配布しない"
+  exit 1
+fi
 
 if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
   echo "::error::tag ${GITHUB_REF_NAME} のコミット ${GITHUB_SHA} が origin/main に含まれないため配布しない"

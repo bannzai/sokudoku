@@ -65,6 +65,14 @@ expect 0 "web: 手元の origin/main が古くても origin の main のコミ�
 expect 0 "web: main の先頭より古いコミットの .web の tag" web tag 202612.21.163000.web "$main_sha"
 expect 0 "server: main の先頭より古いコミットの .server の tag" server tag 202612.21.163000.server "$main_sha"
 
+expect 2 "GITHUB_REF_TYPE が空" web "" 202612.21.163000.web "$main_sha"
+expect 2 "GITHUB_REF_NAME が空" web tag "" "$main_sha"
+expect 2 "GITHUB_SHA が空" web tag 202612.21.163000.web ""
+
+# origin から取り直せない時は、手元の origin/main に含まれるコミットでも通さない
+git remote set-url origin "$work_dir/missing.git"
+expect 1 "web: origin/main を取り直せない" web tag 202612.21.163000.web "$main_sha"
+
 if [ "$failed" = 0 ]; then
   echo "ALL PASS"
 fi
