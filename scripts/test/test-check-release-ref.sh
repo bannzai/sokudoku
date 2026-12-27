@@ -61,6 +61,9 @@ git clone -q "$work_dir/origin.git" "$work_dir/other" 2>/dev/null
 git -C "$work_dir/other" commit -q --allow-empty -m newer
 git -C "$work_dir/other" push -q origin HEAD:main
 expect 0 "web: 手元の origin/main が古くても origin の main のコミット" web tag 202612.21.163002.web "$(git -C "$work_dir/other" rev-parse HEAD)"
+# 巻き戻しで前の tag を指定した時の形 (main の先頭ではなく、履歴の途中のコミット)
+expect 0 "web: main の先頭より古いコミットの .web の tag" web tag 202612.21.163000.web "$main_sha"
+expect 0 "server: main の先頭より古いコミットの .server の tag" server tag 202612.21.163000.server "$main_sha"
 
 if [ "$failed" = 0 ]; then
   echo "ALL PASS"
