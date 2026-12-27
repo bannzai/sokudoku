@@ -1,4 +1,4 @@
-.PHONY: setup dev lint typecheck test build-web typecheck-worker test-worker check
+.PHONY: setup dev lint typecheck test build-web typecheck-worker test-worker test-scripts check
 
 # worker/ (URL から本文を取り出す Cloudflare Worker) は依存を別に持つため、両方を導入する
 setup:
@@ -28,7 +28,11 @@ typecheck-worker:
 test-worker:
 	npm --prefix worker test
 
-check: lint build-web typecheck test typecheck-worker test-worker
+# scripts/ の shell スクリプト (配布の workflow が呼ぶ検査) のテスト
+test-scripts:
+	bash scripts/test/test-check-release-ref.sh
+
+check: lint build-web typecheck test typecheck-worker test-worker test-scripts
 
 # ios/ の iOS アプリ (documents/adr/0006-ios-native-app-with-on-device-mecab.md)。Xcode プロジェクトは ios/project.yml から xcodegen で生成する
 IOS_DERIVED_DATA := ios/build

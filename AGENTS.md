@@ -2,7 +2,7 @@
 
 日本語・英語の文章を 1 語 (日本語は文節) ずつ同じ位置へ表示して速く読む RSVP 速読リーダー。機能は `documents/PROJECT.md`、仮説・判定基準・決めたことは `documents/DIRECTION.md`、技術方針は `documents/adr/0001-static-export-on-github-pages.md`、特許・権利上の制約は `documents/adr/0002-avoid-patented-features-and-drm-import.md`、`ios/` の iOS アプリの方針は `documents/adr/0006-ios-native-app-with-on-device-mecab.md` を正とする。
 
-main へのマージで `deploy.yml` が https://bannzai.github.io/sokudoku/ へ自動配布する。
+main へのマージだけでは本番に配布しない。公開用の tag (`date '+%Y%m.%d.%H%M%S'` の日時に末尾を付けた形) を `origin/main` のコミットに付けて push した時に、`.web` の tag (例: `202612.21.163000.web`) で `deploy.yml` が https://bannzai.github.io/sokudoku/ へ、`.server` の tag (例: `202612.21.163000.server`) で `deploy-worker.yml` が `worker/` の Cloudflare Worker を配布する。巻き戻しは `gh workflow run <workflow> --ref <前の tag>`。tag を付けてよい条件は `~/.claude/documents/rules/prod-deploy-by-release-tag.md` に従う。
 
 ## 不変条件
 
@@ -26,9 +26,9 @@ main へのマージで `deploy.yml` が https://bannzai.github.io/sokudoku/ へ
 | 公開後の確認 | https://bannzai.github.io/sokudoku/ をブラウザで開く |
 | 公開後の利用状況の分析 | `/cloudflare-web-analytics-report` (設定は `.claude/cloudflare-web-analytics.json`) で Cloudflare Web Analytics の日別の訪問数・人気ページを読む |
 
-`make` の target: `setup` (依存の導入) / `dev` (http://localhost:3000/sokudoku/) / `web` (`dev` と同じサーバーを起動し、http://localhost:3000/sokudoku/ をブラウザで開く。引数なしの `make` で実行される。人が手で動作確認するための入口で、検査・テストは含めない) / `lint` / `typecheck` / `test` / `build-web` (`out/` へ静的書き出し) / `typecheck-worker`・`test-worker` (`worker/` の Worker) / `check` (lint・typecheck・test・build-web・typecheck-worker・test-worker) / `verify` (`check` と同じ) / `ios-project` (`ios/project.yml` から xcodegen で Xcode プロジェクトを生成) / `test-ios` / `build-ios` / `ios` (sim-boot のシミュレータへ入れて起動)
+`make` の target: `setup` (依存の導入) / `dev` (http://localhost:3000/sokudoku/) / `web` (`dev` と同じサーバーを起動し、http://localhost:3000/sokudoku/ をブラウザで開く。引数なしの `make` で実行される。人が手で動作確認するための入口で、検査・テストは含めない) / `lint` / `typecheck` / `test` / `build-web` (`out/` へ静的書き出し) / `typecheck-worker`・`test-worker` (`worker/` の Worker) / `test-scripts` (`scripts/` の shell スクリプトのテスト) / `check` (lint・typecheck・test・build-web・typecheck-worker・test-worker・test-scripts) / `verify` (`check` と同じ) / `ios-project` (`ios/project.yml` から xcodegen で Xcode プロジェクトを生成) / `test-ios` / `build-ios` / `ios` (sim-boot のシミュレータへ入れて起動)
 
-`worker/` の Worker は、vitest の単体テスト (`make test-worker`) と、main へのマージで `deploy-worker.yml` が行う配信で確かめる。
+`worker/` の Worker は、vitest の単体テスト (`make test-worker`) と、`.server` の tag の push で `deploy-worker.yml` が行う配信で確かめる。
 
 <!-- ai-review-config begin -->
 <!--

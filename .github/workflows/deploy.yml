@@ -1,9 +1,13 @@
 name: deploy
 
-# main へのマージで静的書き出しを行い、GitHub Pages (https://bannzai.github.io/sokudoku/) へ配信する
+# 末尾が .web の tag (例: 202612.21.163000.web) の push で静的書き出しを行い、GitHub Pages (https://bannzai.github.io/sokudoku/) へ配信する
+# main へのマージだけでは公開しない。巻き戻しは前の tag を指定して workflow_dispatch で出し直す:
+#   gh workflow run deploy.yml --ref <前の .web の tag>
 on:
   push:
-    branches: [main]
+    # tag の push では paths が評価されないため、paths で絞らない
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+.web"
   workflow_dispatch:
 
 permissions:
@@ -19,6 +23,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # tag のコミットが main の履歴に含まれるかを確かめるため、履歴をすべて取る
+          fetch-depth: 0
+
+      - run: bash scripts/check-release-ref.sh web
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
