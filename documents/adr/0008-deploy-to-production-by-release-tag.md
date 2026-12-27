@@ -16,4 +16,5 @@ Accepted (2026-12-27)。[0001](0001-static-export-on-github-pages.md) の Conseq
 ## Consequences
 - 公開の時期をマージと別に選べる。マージした変更は、tag を付けるまで利用者に届かない
 - `worker/` を変えていない `.server` の tag でも Worker を配布し直す (tag の push では `paths` の絞り込みが評価されないため。 https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax )
+- この決定より前のコミットに公開用の tag を付けても配布は始まらない。tag の push で動くのは tag のコミットにある workflow の定義で、そのコミットの 2 つの workflow は main への push だけを契機にしているため。tag はこの決定を入れたコミットより後の main のコミットに付け、巻き戻し先もその範囲の tag から選ぶ
 - 0001 の本文は書き換えず、0001 の Status に置き換えた項を 1 行で書いた
