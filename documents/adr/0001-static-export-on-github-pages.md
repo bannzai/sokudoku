@@ -1,7 +1,7 @@
 # 0001. Next.js の静的書き出しを GitHub Pages で配信し、本文をブラウザ内だけで処理する
 
 ## Status
-Accepted
+Accepted。Consequences のうち、main へのマージで自動配布される項は [0008](0008-deploy-to-production-by-release-tag.md) が置き換えた
 
 ## Context
 - ユーザーが読み込む文章には、著作権のある書籍・記事が含まれうる。IdeaMemo #341 の追加調査「Kindle の個人利用・Spritz の米国特許・X の投稿の再現」で、本文をブラウザ内だけで処理しサーバーに保存しない方針を決めた。文節の分割と配置をブラウザ内で完結させると、US 8,903,174 の請求項 19・47 からも遠くなる
